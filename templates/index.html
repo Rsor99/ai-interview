@@ -376,6 +376,33 @@
   function wordCount(text) { return text.trim() ? text.trim().split(/\s+/).length : 0; }
   function limitWords(text, max) { return text.trim().split(/\s+/).slice(0, max).join(" "); }
 
+  const LS_KEYS = { resume: "ai_interview_resume", jd: "ai_interview_jd", company: "ai_interview_company" };
+
+  function saveContext() {
+    localStorage.setItem(LS_KEYS.resume,  resumeInput.value);
+    localStorage.setItem(LS_KEYS.jd,      jdInput.value);
+    localStorage.setItem(LS_KEYS.company, companyInput.value);
+  }
+
+  function loadContext() {
+    const savedResume  = localStorage.getItem(LS_KEYS.resume);
+    const savedJd      = localStorage.getItem(LS_KEYS.jd);
+    const savedCompany = localStorage.getItem(LS_KEYS.company);
+    if (savedResume)  resumeInput.value  = savedResume;
+    if (savedJd)      jdInput.value      = savedJd;
+    if (savedCompany) companyInput.value = savedCompany;
+    [
+      [resumeInput,  "resumeCount"],
+      [jdInput,      "jdCount"],
+      [companyInput, "companyCount"],
+    ].forEach(([el, countId]) => {
+      const wc = wordCount(el.value);
+      document.getElementById(countId).textContent = `${Math.min(wc, 400)} / 400 words`;
+    });
+  }
+
+  loadContext();
+
   [
     [resumeInput,  "resumeCount"],
     [jdInput,      "jdCount"],
@@ -385,6 +412,7 @@
       const wc = wordCount(el.value);
       document.getElementById(countId).textContent = `${Math.min(wc, 400)} / 400 words`;
       if (wc > 400) el.value = limitWords(el.value, 400);
+      saveContext();
     });
   });
 
