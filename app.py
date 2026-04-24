@@ -13,7 +13,7 @@ from flask_socketio import SocketIO, emit
 from utils.audio import start_recording, stop_recording
 from utils.stt import transcribe, transcribe_debug, transcribe_pcm
 from utils.llm import generate_response, correct_transcription, _get_claude_client
-from utils.tts import speak
+from utils.tts import speak, cancel_tts
 
 CANDIDATE_NAME = os.getenv("CANDIDATE_NAME", "Candidate")
 
@@ -213,6 +213,7 @@ def greet():
 @app.route("/start", methods=["POST"])
 def start():
     global _record_thread, _audio_result
+    cancel_tts()
     _audio_result = {"path": None}
 
     def run():
@@ -447,6 +448,7 @@ def assessment():
 
 @app.route("/reset", methods=["POST"])
 def reset():
+    cancel_tts()
     init_conversation("interview")
     return jsonify({"status": "ok"})
 

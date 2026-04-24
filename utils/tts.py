@@ -43,6 +43,10 @@ def normalize_for_tts(text: str) -> str:
     return text.strip()
 
 
+def cancel_tts() -> None:
+    sd.stop()
+
+
 def speak(text: str) -> None:
     text = normalize_for_tts(text)
     buf = io.BytesIO()
