@@ -206,7 +206,7 @@ def greet():
         return _llm_unavailable_response(error)
 
     conversation.append({"role": "assistant", "content": ai_response})
-    speak(ai_response)
+    threading.Thread(target=speak, args=(ai_response,), daemon=True).start()
     return jsonify({"ai_response": ai_response})
 
 
