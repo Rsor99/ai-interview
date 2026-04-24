@@ -1,0 +1,33 @@
+# Environment — never commit real keys
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+.Python
+
+# Audio artifacts
+audio/*.wav
+audio/*.mp3
+
+# TTS / ML model files (large binaries — download separately)
+voices/*.onnx
+*.bin
+*.pt
+*.gguf
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+.AppleDouble

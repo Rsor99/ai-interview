@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>STT Debug</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+      gap: 24px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e1e2e;
+      padding-bottom: 16px;
+    }
+
+    header h1 { font-size: 18px; font-weight: 600; color: #fff; }
+    header a   { font-size: 13px; color: #6b7280; text-decoration: none; }
+    header a:hover { color: #e0e0e0; }
+
+    /* Record button */
+    #recordBtn {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-size: 28px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #recordBtn:hover { background: #1d4ed8; }
+    #recordBtn.recording { background: #dc2626; }
+    #recordBtn.recording:hover { background: #b91c1c; }
+    #recordBtn:active { transform: scale(0.95); }
+    #recordBtn:disabled { background: #1e1e2e; cursor: not-allowed; }
+
+    #status {
+      font-size: 13px;
+      color: #6b7280;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #status.recording  { color: #ef4444; }
+    #status.processing { color: #f59e0b; }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.2; }
+    }
+
+    /* Results */
+    #results {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result-card {
+      background: #1e1e2e;
+      border: 1px solid #2a2a3e;
+      border-radius: 12px;
+      overflow: hidden;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-card .card-header {
+      padding: 10px 16px;
+      background: #16162a;
+      border-bottom: 1px solid #2a2a3e;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-header .ts { font-weight: 400; font-size: 11px; }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .col {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .col:first-child { border-right: 1px solid #2a2a3e; }
+
+    .col-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+    }
+
+    .col-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e0e0e0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .col-text.changed { color: #34d399; }
+
+    .empty {
+      font-size: 14px;
+      color: #4b5563;
+      font-style: italic;
+      text-align: center;
+      padding: 32px;
+    }
+
+    .error-card {
+      background: #2a1a1a;
+      border: 1px solid #7f1d1d;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #fca5a5;
+      animation: fadeIn 0.3s ease;
+    }
+
+    #clearBtn {
+      background: transparent;
+      border: 1px solid #2a2a3e;
+      color: #6b7280;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    #clearBtn:hover { color: #e0e0e0; border-color: #6b7280; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>STT Debug</h1>
+  <a href="/">Back to Interview</a>
+</header>
+
+<select id="roleSelect" style="background:#1e1e2e;color:#e0e0e0;border:1px solid #2a2a3e;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;">
+  <option value="interview">💼 Job Interview</option>
+  <option value="english_tutor">📚 English Tutor</option>
+  <option value="friend">😊 Friend</option>
+</select>
+
+<button id="recordBtn">🎙️</button>
+<div id="status">Press to record</div>
+
+<div style="width:100%;max-width:760px;display:flex;justify-content:space-between;align-items:center;">
+  <span style="font-size:13px;color:#6b7280;" id="countLabel">No recordings yet</span>
+  <button id="clearBtn">Clear</button>
+</div>
+
+<div id="results">
+  <div class="empty" id="emptyMsg">Record something to see transcription results.</div>
+</div>
+
+<script>
+  const recordBtn  = document.getElementById("recordBtn");
+  const roleSelect = document.getElementById("roleSelect");
+  const statusEl   = document.getElementById("status");
+  const resultsEl  = document.getElementById("results");
+  const emptyMsg   = document.getElementById("emptyMsg");
+  const clearBtn   = document.getElementById("clearBtn");
+  const countLabel = document.getElementById("countLabel");
+
+  let recording = false;
+  let count = 0;
+
+  recordBtn.addEventListener("click", async () => {
+    if (!recording) {
+      await fetch("/debug/start", { method: "POST" });
+      recording = true;
+      recordBtn.className = "recording";
+      recordBtn.textContent = "🛑";
+      statusEl.className = "recording";
+      statusEl.innerHTML = '<span class="dot"></span>Recording...';
+    } else {
+      recording = false;
+      recordBtn.disabled = true;
+      recordBtn.className = "";
+      recordBtn.textContent = "⏳";
+      statusEl.className = "processing";
+      statusEl.innerHTML = '<span class="dot"></span>Transcribing...';
+
+      try {
+        const res  = await fetch(`/debug/stop?role=${roleSelect.value}`, { method: "POST" });
+        const data = await res.json();
+
+        if (data.error) {
+          addError(data.error);
+        } else {
+          addResult(data.raw, data.normalized, data.whisper_ms, data.normalize_ms, roleSelect.value);
+        }
+      } catch (e) {
+        addError("Request failed: " + e.message);
+      }
+
+      recordBtn.disabled = false;
+      recordBtn.textContent = "🎙️";
+      statusEl.className = "";
+      statusEl.textContent = "Press to record";
+    }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    count = 0;
+    resultsEl.innerHTML = "";
+    emptyMsg.style.display = "";
+    resultsEl.appendChild(emptyMsg);
+    countLabel.textContent = "No recordings yet";
+  });
+
+  function addResult(raw, normalized, whisper_ms, normalize_ms, role) {
+    count++;
+    emptyMsg.style.display = "none";
+    countLabel.textContent = `${count} recording${count > 1 ? "s" : ""}`;
+
+    const changed = raw.trim().toLowerCase() !== normalized.trim().toLowerCase();
+    const now = new Date().toLocaleTimeString();
+
+    const card = document.createElement("div");
+    card.className = "result-card";
+    card.innerHTML = `
+      <div class="card-header">
+        <span>#${count}</span>
+        <span class="ts">${now} &nbsp;·&nbsp; ${role} &nbsp;·&nbsp; 🕐 Whisper <b>${whisper_ms}ms</b> &nbsp;·&nbsp; normalize <b>${normalize_ms}ms</b></span>
+      </div>
+      <div class="result-row">
+        <div class="col">
+          <span class="col-label">Raw (Whisper)</span>
+          <span class="col-text">${escHtml(raw) || '<em style="color:#4b5563">empty</em>'}</span>
+        </div>
+        <div class="col">
+          <span class="col-label">Normalized</span>
+          <span class="col-text ${changed ? "changed" : ""}">${escHtml(normalized) || '<em style="color:#4b5563">empty</em>'}</span>
+        </div>
+      </div>`;
+
+    resultsEl.insertBefore(card, resultsEl.firstChild);
+  }
+
+  function addError(msg) {
+    count++;
+    emptyMsg.style.display = "none";
+    countLabel.textContent = `${count} recording${count > 1 ? "s" : ""}`;
+
+    const card = document.createElement("div");
+    card.className = "error-card";
+    card.textContent = `Error: ${msg}`;
+    resultsEl.insertBefore(card, resultsEl.firstChild);
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+</script>
+
+</body>
+</html>

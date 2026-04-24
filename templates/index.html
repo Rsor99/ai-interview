@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Interview Practice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e0e0e0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      padding: 20px 32px;
+      border-bottom: 1px solid #1e1e2e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 { font-size: 18px; font-weight: 600; color: #fff; }
+    header span { font-size: 13px; color: #6b7280; }
+
+    #chat {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      padding: 24px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Start screen ── */
+    #startScreen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    #startScreen h2 { font-size: 22px; font-weight: 600; color: #fff; }
+    #startScreen p  { font-size: 14px; color: #6b7280; text-align: center; max-width: 340px; line-height: 1.6; }
+
+    .role-cards {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .role-card {
+      background: #1e1e2e;
+      border: 2px solid #2a2a3e;
+      border-radius: 16px;
+      padding: 20px 24px;
+      width: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.1s;
+      text-align: center;
+    }
+
+    .role-card:hover { background: #252535; border-color: #3b3b5e; }
+    .role-card:active { transform: scale(0.97); }
+    .role-card.selected { border-color: #2563eb; background: #1a2540; }
+
+    .role-card .role-emoji { font-size: 32px; }
+    .role-card .role-label { font-size: 14px; font-weight: 600; color: #fff; }
+    .role-card .role-desc  { font-size: 12px; color: #6b7280; line-height: 1.4; }
+
+    #contextForm {
+      display: none;
+      width: 100%;
+      max-width: 600px;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctx-field { display: flex; flex-direction: column; gap: 6px; }
+
+    .ctx-field label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ctx-field label span { font-weight: 400; color: #4b5563; }
+
+    .ctx-field textarea {
+      background: #1e1e2e;
+      border: 1px solid #2a2a3e;
+      border-radius: 10px;
+      color: #e0e0e0;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 10px 14px;
+      resize: vertical;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .ctx-field textarea:focus { border-color: #2563eb; }
+    .ctx-field textarea::placeholder { color: #4b5563; }
+
+    #startInterviewBtn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 40px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    #startInterviewBtn:hover { background: #1d4ed8; }
+    #startInterviewBtn:active { transform: scale(0.97); }
+    #startInterviewBtn:disabled { background: #1e1e2e; color: #4b5563; cursor: not-allowed; }
+
+    /* ── Messages ── */
+    .message {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 85%;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user  { align-self: flex-end;  align-items: flex-end; }
+    .message.ai    { align-self: flex-start; align-items: flex-start; }
+
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .message.user .bubble {
+      background: #2563eb;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.ai .bubble {
+      background: #1e1e2e;
+      color: #e0e0e0;
+      border-bottom-left-radius: 4px;
+      border: 1px solid #2a2a3e;
+    }
+
+    .message.ai.placeholder .bubble { color: #6b7280; font-style: italic; }
+
+    .raw-text {
+      font-size: 11px;
+      color: #6b7280;
+      font-style: italic;
+      margin-top: 4px;
+      padding: 4px 10px;
+      background: #161620;
+      border-radius: 8px;
+      border: 1px solid #2a2a3e;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .raw-text::before {
+      content: "Whisper: ";
+      color: #4b5563;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* ── Footer ── */
+    footer {
+      width: 100%;
+      max-width: 760px;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #status {
+      font-size: 13px;
+      color: #6b7280;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #status.recording  { color: #ef4444; }
+    #status.processing { color: #f59e0b; }
+    #status.error      { color: #ef4444; }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.2; }
+    }
+
+    .controls { display: flex; gap: 10px; align-items: center; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      border-radius: 50px;
+      padding: 13px 26px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      justify-content: center;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { background: #1e1e2e !important; color: #4b5563 !important; cursor: not-allowed; }
+
+    #listenBtn       { background: #2563eb; color: #fff; min-width: 140px; }
+    #listenBtn:hover:not(:disabled) { background: #1d4ed8; }
+    #listenBtn.recording { background: #dc2626; }
+    #listenBtn.recording:hover:not(:disabled) { background: #b91c1c; }
+
+    #suggestBtn { background: #1e1e2e; color: #a3a3a3; border: 1px solid #2a2a3e; }
+    #suggestBtn:hover:not(:disabled) { background: #2a2a3e; color: #e0e0e0; }
+
+    #reviewBtn { background: #1e1e2e; color: #a3a3a3; border: 1px solid #2a2a3e; }
+    #reviewBtn:hover:not(:disabled) { background: #2a2a3e; color: #e0e0e0; }
+
+    #assessmentBtn { background: #1e1e2e; color: #a3a3a3; border: 1px solid #2a2a3e; }
+    #assessmentBtn:hover:not(:disabled) { background: #2a2a3e; color: #e0e0e0; }
+
+    #resetBtn  { background: transparent; color: #6b7280; border: 1px solid #2a2a3e; }
+    #resetBtn:hover:not(:disabled) { color: #e0e0e0; border-color: #6b7280; }
+
+    #timer { font-size: 12px; color: #ef4444; font-variant-numeric: tabular-nums; min-width: 36px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>AI Practice</h1>
+  <span id="modeLabel"></span>
+</header>
+
+<!-- Start screen (shown before interview begins) -->
+<div id="startScreen">
+  <h2>Choose a Mode</h2>
+  <div class="role-cards" id="roleCards"></div>
+
+  <div id="contextForm">
+    <div class="ctx-field">
+      <label>Resume <span id="resumeCount">0 / 400 words</span></label>
+      <textarea id="resumeInput" rows="5" placeholder="Paste your resume or a summary of your background..."></textarea>
+    </div>
+    <div class="ctx-field">
+      <label>Job Description <span id="jdCount">0 / 400 words</span></label>
+      <textarea id="jdInput" rows="4" placeholder="Paste the JD for the role you're applying for..."></textarea>
+    </div>
+    <div class="ctx-field">
+      <label>Company Info <span id="companyCount">0 / 400 words</span></label>
+      <textarea id="companyInput" rows="3" placeholder="Brief info about the company (optional)..."></textarea>
+    </div>
+  </div>
+
+  <div id="hardcoreToggle" style="display:none; align-items:center; gap:10px;">
+    <button id="hardcoreBtn" class="btn" style="background:#1e1e2e;border:1px solid #2a2a3e;color:#6b7280;padding:10px 20px;font-size:13px;">
+      💀 Hardcore Mode
+    </button>
+  </div>
+
+  <button id="startInterviewBtn" disabled>Start</button>
+</div>
+
+<!-- Chat (hidden until interview starts) -->
+<div id="chat" style="display:none;"></div>
+
+<footer id="footer" style="display:none;">
+  <div id="status">Ready</div>
+  <div class="controls">
+    <button id="listenBtn"  class="btn">🎙️ Listen</button>
+    <span id="timer"></span>
+    <button id="suggestBtn" class="btn" disabled>💡 Answer for me</button>
+    <button id="reviewBtn"  class="btn" disabled>📋 Full Review</button>
+    <button id="assessmentBtn"  class="btn" disabled>✅ Assessment</button>
+    <button id="resetBtn"   class="btn">↺ Reset</button>
+  </div>
+</footer>
+
+<script>
+  const startScreen      = document.getElementById("startScreen");
+  const startInterviewBtn= document.getElementById("startInterviewBtn");
+  const roleCardsEl      = document.getElementById("roleCards");
+  const contextForm      = document.getElementById("contextForm");
+  const resumeInput      = document.getElementById("resumeInput");
+  const jdInput          = document.getElementById("jdInput");
+  const companyInput     = document.getElementById("companyInput");
+  const chatEl           = document.getElementById("chat");
+  const footerEl         = document.getElementById("footer");
+  const listenBtn        = document.getElementById("listenBtn");
+  const suggestBtn       = document.getElementById("suggestBtn");
+  const reviewBtn        = document.getElementById("reviewBtn");
+  const assessmentBtn    = document.getElementById("assessmentBtn");
+  const resetBtn         = document.getElementById("resetBtn");
+  const statusEl         = document.getElementById("status");
+  const timerEl          = document.getElementById("timer");
+
+  // STATE: pregame | idle | recording | processing
+  let state = "pregame";
+  let timerInterval = null;
+  let timerSeconds  = 0;
+  let placeholderEl = null;
+  let hasAnswer     = false;
+  let selectedRole  = null;
+  let hardcoreMode  = false;
+
+  /* ── Hardcore toggle ── */
+  const hardcoreToggle = document.getElementById("hardcoreToggle");
+  const hardcoreBtn    = document.getElementById("hardcoreBtn");
+
+  hardcoreBtn.addEventListener("click", () => {
+    hardcoreMode = !hardcoreMode;
+    hardcoreBtn.style.background    = hardcoreMode ? "#7f1d1d" : "#1e1e2e";
+    hardcoreBtn.style.borderColor   = hardcoreMode ? "#dc2626" : "#2a2a3e";
+    hardcoreBtn.style.color         = hardcoreMode ? "#fca5a5" : "#6b7280";
+    hardcoreBtn.textContent         = hardcoreMode ? "💀 Hardcore ON" : "💀 Hardcore Mode";
+  });
+
+  /* ── Word count for context fields ── */
+  function wordCount(text) { return text.trim() ? text.trim().split(/\s+/).length : 0; }
+  function limitWords(text, max) { return text.trim().split(/\s+/).slice(0, max).join(" "); }
+
+  [
+    [resumeInput,  "resumeCount"],
+    [jdInput,      "jdCount"],
+    [companyInput, "companyCount"],
+  ].forEach(([el, countId]) => {
+    el.addEventListener("input", () => {
+      const wc = wordCount(el.value);
+      document.getElementById(countId).textContent = `${Math.min(wc, 400)} / 400 words`;
+      if (wc > 400) el.value = limitWords(el.value, 400);
+    });
+  });
+
+  /* ── Load and render role cards ── */
+  fetch("/roles").then(r => r.json()).then(roles => {
+    Object.entries(roles).forEach(([key, role]) => {
+      const card = document.createElement("div");
+      card.className = "role-card";
+      card.dataset.role = key;
+      card.innerHTML = `
+        <span class="role-emoji">${role.emoji}</span>
+        <span class="role-label">${role.label}</span>
+        <span class="role-desc">${role.description}</span>`;
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".role-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedRole = key;
+        startInterviewBtn.disabled = false;
+        const needsInterviewContext = key === "interview" || key === "deep_interview";
+        contextForm.style.display     = needsInterviewContext ? "flex" : "none";
+        hardcoreToggle.style.display  = key === "interview" ? "flex" : "none";
+      });
+      roleCardsEl.appendChild(card);
+    });
+  });
+
+  /* ── State machine ── */
+  function setState(newState) {
+    state = newState;
+    clearInterval(timerInterval);
+    timerEl.textContent = "";
+
+    if (newState === "idle") {
+      listenBtn.className = "btn";
+      listenBtn.innerHTML = "🎙️ Listen";
+      listenBtn.disabled  = false;
+      suggestBtn.disabled = false;
+      reviewBtn.disabled  = !hasAnswer;
+      assessmentBtn.disabled = !hasAnswer;
+      resetBtn.disabled   = false;
+      setStatus("Ready", "");
+
+    } else if (newState === "recording") {
+      listenBtn.className = "btn recording";
+      listenBtn.innerHTML = "🛑 Stop";
+      listenBtn.disabled  = false;
+      suggestBtn.disabled = true;
+      reviewBtn.disabled  = true;
+      assessmentBtn.disabled = true;
+      resetBtn.disabled   = true;
+      setStatus("Recording...", "recording");
+
+      timerSeconds = 0;
+      timerEl.textContent = "0s";
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        timerEl.textContent = `${timerSeconds}s`;
+      }, 1000);
+
+    } else if (newState === "processing") {
+      listenBtn.className = "btn";
+      listenBtn.innerHTML = "⏳ Processing...";
+      listenBtn.disabled  = true;
+      suggestBtn.disabled = true;
+      reviewBtn.disabled  = true;
+      assessmentBtn.disabled = true;
+      resetBtn.disabled   = true;
+      setStatus("Processing...", "processing");
+    }
+  }
+
+  function setStatus(text, type) {
+    const hasDot = (type === "recording" || type === "processing");
+    statusEl.className = type;
+    statusEl.innerHTML = hasDot ? `<span class="dot"></span>${text}` : text;
+  }
+
+  function addMessage(role, text, isPlaceholder = false, rawText = null) {
+    const wrapper = document.createElement("div");
+    wrapper.className = `message ${role}${isPlaceholder ? " placeholder" : ""}`;
+
+    const label = document.createElement("span");
+    label.className = "label";
+    label.textContent = role === "user" ? "You" : "Alex (Interviewer)";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+
+    wrapper.appendChild(label);
+    wrapper.appendChild(bubble);
+
+    if (rawText && rawText.trim() !== text.trim()) {
+      const raw = document.createElement("div");
+      raw.className = "raw-text";
+      raw.textContent = rawText;
+      wrapper.appendChild(raw);
+    }
+
+    chatEl.appendChild(wrapper);
+    chatEl.scrollTop = chatEl.scrollHeight;
+    return wrapper;
+  }
+
+  /* ── Start Interview button ── */
+  startInterviewBtn.addEventListener("click", async () => {
+    startInterviewBtn.disabled = true;
+    startInterviewBtn.textContent = "Starting...";
+
+    try {
+      const body = { role: selectedRole };
+      if (selectedRole === "interview" || selectedRole === "deep_interview") {
+        body.resume   = resumeInput.value.trim();
+        body.jd       = jdInput.value.trim();
+        body.company  = companyInput.value.trim();
+      }
+      if (selectedRole === "interview") {
+        body.hardcore = hardcoreMode;
+      }
+      const res  = await fetch("/greet", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+      const data = await res.json();
+
+      if (data.error) {
+        startInterviewBtn.disabled = false;
+        startInterviewBtn.textContent = "Start Interview";
+        alert(data.error);
+        return;
+      }
+
+      // Switch from start screen to chat
+      const roleInfo = await fetch("/roles").then(r => r.json());
+      document.getElementById("modeLabel").textContent =
+        (roleInfo[selectedRole]?.emoji ?? "") + " " + (roleInfo[selectedRole]?.label ?? "");
+      startScreen.style.display = "none";
+      chatEl.style.display      = "flex";
+      footerEl.style.display    = "flex";
+
+      addMessage("ai", data.ai_response);
+      setState("idle");
+
+    } catch (e) {
+      startInterviewBtn.disabled = false;
+      startInterviewBtn.textContent = "Start Interview";
+      alert("Failed to connect. Is the server running?");
+    }
+  });
+
+  /* ── Listen / Stop button ── */
+  listenBtn.addEventListener("click", async () => {
+    if (state === "idle") {
+      try {
+        await fetch("/start", { method: "POST" });
+        setState("recording");
+      } catch (e) {
+        setStatus("Failed to start recording.", "error");
+      }
+
+    } else if (state === "recording") {
+      setState("processing");
+
+      try {
+        // Step 1: transcribe — show user bubble immediately
+        const stopRes  = await fetch("/stop", { method: "POST" });
+        const stopData = await stopRes.json();
+
+        if (stopData.error) {
+          setStatus(stopData.error, "error");
+          setState("idle");
+          return;
+        }
+
+        addMessage("user", stopData.user_text, false, stopData.raw_text);
+        hasAnswer = true;
+
+        // Step 2: get AI response
+        placeholderEl = addMessage("ai", "Thinking...", true);
+        const respondRes  = await fetch("/respond", { method: "POST" });
+        const respondData = await respondRes.json();
+
+        if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+
+        if (respondData.error) {
+          setStatus(respondData.error, "error");
+          setState("idle");
+          return;
+        }
+
+        addMessage("ai", respondData.ai_response);
+        setState("idle");
+
+      } catch (e) {
+        if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+        setStatus("Something went wrong. Try again.", "error");
+        setState("idle");
+      }
+    }
+  });
+
+  /* ── Answer for me button ── */
+  suggestBtn.addEventListener("click", async () => {
+    if (state !== "idle") return;
+    setState("processing");
+    placeholderEl = addMessage("ai", "Thinking of a good answer...", true);
+
+    try {
+      const res  = await fetch("/suggest", { method: "POST" });
+      const data = await res.json();
+
+      if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+
+      if (data.error) {
+        setStatus(data.error, "error");
+        setState("idle");
+        return;
+      }
+
+      addMessage("user", data.suggested);
+      hasAnswer = true;
+
+      // get Alex's reaction
+      placeholderEl = addMessage("ai", "Thinking...", true);
+      const res2  = await fetch("/respond", { method: "POST" });
+      const data2 = await res2.json();
+      if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+      if (!data2.error) addMessage("ai", data2.ai_response);
+      setState("idle");
+
+    } catch (e) {
+      if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+      setStatus("Something went wrong.", "error");
+      setState("idle");
+    }
+  });
+
+  /* ── Review button ── */
+  reviewBtn.addEventListener("click", async () => {
+    if (state !== "idle") return;
+
+    setState("processing");
+    placeholderEl = addMessage("ai", "Reviewing your last answer...", true);
+
+    try {
+      const res  = await fetch("/review", { method: "POST" });
+      const data = await res.json();
+
+      if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+
+      if (data.error) {
+        setStatus(data.error, "error");
+        setState("idle");
+        return;
+      }
+
+      addMessage("ai", data.ai_response);
+      setState("idle");
+
+    } catch (e) {
+      if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+      setStatus("Something went wrong.", "error");
+      setState("idle");
+    }
+  });
+
+  /* ── Assessment button ── */
+  assessmentBtn.addEventListener("click", async () => {
+    if (state !== "idle") return;
+
+    setState("processing");
+    placeholderEl = addMessage("ai", "Assessing interview result...", true);
+
+    try {
+      const res  = await fetch("/assessment", { method: "POST" });
+      const data = await res.json();
+
+      if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+
+      if (data.error) {
+        setStatus(data.error, "error");
+        setState("idle");
+        return;
+      }
+
+      addMessage("ai", data.ai_response);
+      setState("idle");
+
+    } catch (e) {
+      if (placeholderEl) { placeholderEl.remove(); placeholderEl = null; }
+      setStatus("Something went wrong.", "error");
+      setState("idle");
+    }
+  });
+
+  /* ── Reset button ── */
+  resetBtn.addEventListener("click", async () => {
+    await fetch("/reset", { method: "POST" });
+
+    chatEl.innerHTML   = "";
+    hasAnswer          = false;
+    chatEl.style.display      = "none";
+    footerEl.style.display    = "none";
+    startScreen.style.display = "flex";
+    contextForm.style.display    = "none";
+    hardcoreToggle.style.display = "none";
+    hardcoreMode = false;
+    hardcoreBtn.style.background  = "#1e1e2e";
+    hardcoreBtn.style.borderColor = "#2a2a3e";
+    hardcoreBtn.style.color       = "#6b7280";
+    hardcoreBtn.textContent       = "💀 Hardcore Mode";
+    document.querySelectorAll(".role-card").forEach(c => c.classList.remove("selected"));
+    selectedRole = null;
+    startInterviewBtn.disabled = true;
+
+    startInterviewBtn.disabled    = false;
+    startInterviewBtn.textContent = "Start Interview";
+    state = "pregame";
+  });
+</script>
+
+</body>
+</html>

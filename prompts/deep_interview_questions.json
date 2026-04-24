@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "Tell me about yourself."
+    },
+    {
+      "id": 2,
+      "question": "Why are you leaving your current job?"
+    },
+    {
+      "id": 3,
+      "question": "Why this company?"
+    },
+    {
+      "id": 4,
+      "question": "Tell me about a project you’re proud of"
+    },
+    {
+      "id": 5,
+      "question": "What is your current salary and expected salary"
+    },
+    {
+      "id": 6,
+      "question": "What is your notice period?"
+    },
+    {
+      "id": 7,
+      "question": "What are you currently working on?"
+    },
+    {
+      "id": 8,
+      "question": "What are your strengths?"
+    },
+    {
+      "id": 9,
+      "question": "What is your weakness?"
+    },
+    {
+      "id": 10,
+      "question": "How do you handle pressure or deadlines?"
+    },
+    {
+      "id": 11,
+      "question": "Tell me about a challenge you faced"
+    },
+    {
+      "id": 12,
+      "question": "How do you work in a team?"
+    },
+    {
+      "id": 13,
+      "question": "How do you learn new technologies?"
+    },
+    {
+      "id": 14,
+      "question": "Have you worked with stakeholders?"
+    },
+    {
+      "id": 15,
+      "question": "What kind of environment do you prefer?"
+    },
+    {
+      "id": 16,
+      "question": "Where do you see yourself in 2–3 years?"
+    },
+    {
+      "id": 17,
+      "question": "Why did you stay only a short time?"
+    },
+    {
+      "id": 18,
+      "question": "Do you have any questions for us?"
+    }
+  ]
+}
